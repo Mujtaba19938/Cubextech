@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CubexTechnologies - Engineering the Future</title>
+  </head>
+  <body>
+    <!-- Background lives OUTSIDE React -->
+    <div id="unicorn-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;" data-us-project="bRBy6M2cD0UpRM8G2fOX"></div>
+
+    <!-- React App Mount Point -->
+    <div id="root"></div>
+
+    <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- Unicorn Studio Script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if Unicorn Studio is already loaded
+      if (window.UnicornStudio) {
+        initUnicornStudio();
+      } else {
+        // Load the script if not already loaded
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.35/dist/unicornStudio.umd.js';
+        script.onload = initUnicornStudio;
+        script.onerror = function() {
+          console.error('Failed to load Unicorn Studio script');
+        };
+        document.head.appendChild(script);
+      }
+
+      function initUnicornStudio() {
+        try {
+          if (window.UnicornStudio && !window.UnicornStudio.isInitialized) {
+            console.log('Initializing Unicorn Studio...');
+            window.UnicornStudio.init({
+              projectId: 'bRBy6M2cD0UpRM8G2fOX',
+              container: document.getElementById('unicorn-bg'),
+              onReady: function() {
+                console.log('Unicorn Studio animation loaded successfully');
+                window.UnicornStudio.isInitialized = true;
+                // Remove any badges after initialization
+                setTimeout(removeUnicornBadgeDeep, 1000);
+              },
+              onError: function(error) {
+                console.error('Unicorn Studio error:', error);
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error initializing Unicorn Studio:', error);
+        }
+      }
+    });
+    </script>
+    <script>
+      function removeUnicornBadgeDeep() {
+        // Only target elements that are clearly badges, not the animation
+        const selectors = [
+          'a[href*="unicorn.studio"]',
+          'a[href*="unicornstudio"]',
+          '[class*="us-branding"]',
+          '[class*="branding"]:not(#unicorn-bg):not([data-us-project])',
+          '[id*="branding"]',
+          '[id*="attribution"]'
+        ];
+
+        selectors.forEach(selector => {
+          try {
+            document.querySelectorAll(selector).forEach(el => {
+              // Don't remove the main background container
+              if (el.id !== 'unicorn-bg' && !el.closest('#unicorn-bg > div[data-us-project]')) {
+                const text = (el.textContent || el.innerText || '').toLowerCase();
+                // Only remove if it contains badge-related text
+                if (text.includes('made with') || text.includes('unicorn.studio')) {
+                  el.remove();
+                }
+              }
+            });
+          } catch(e) {}
+        });
+
+        // Search for badges by text content, but exclude the main animation container
+        document.querySelectorAll('a, div, span').forEach(el => {
+          // Skip the main background container and its direct children
+          if (el.id === 'unicorn-bg' || el.closest('#unicorn-bg > div[data-us-project]')) {
+            return;
+          }
+          
+          const text = (el.textContent || el.innerText || '').toLowerCase();
+          // Only remove if it's clearly a badge
+          if (text.includes('made with') && text.includes('unicorn')) {
+            el.remove();
+          }
+        });
+      }
+
+      // Wait for DOM to be ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          setTimeout(removeUnicornBadgeDeep, 1000);
+        });
+      } else {
+        setTimeout(removeUnicornBadgeDeep, 1000);
+      }
+
+      // Keep removing every time DOM updates, but less aggressively
+      const observer = new MutationObserver(() => {
+        setTimeout(removeUnicornBadgeDeep, 100);
+      });
+
+      observer.observe(document.body, { 
+        childList: true, 
+        subtree: true
+      });
+    </script>
+  </body>
+</html>
+
